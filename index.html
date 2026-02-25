@@ -1,0 +1,1272 @@
+
+# Kombinera all kod till en komplett HTML-fil
+complete_html = '''<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekonomiäventyret - Lär dig privatekonomi och arbetsmarknad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .game-content {
+            padding: 30px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-value.money {
+            color: #28a745;
+        }
+
+        .stat-value.warning {
+            color: #dc3545;
+        }
+
+        .scene {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+
+        .scene-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scene-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 25px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .warning-box {
+            background: #ffebee;
+            border-left: 5px solid #f44336;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .budget-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .budget-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .budget-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .budget-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .quiz-option {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-option:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .quiz-option.correct {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .quiz-option.wrong {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s;
+        }
+
+        .badge {
+            display: inline-block;
+            background: gold;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .character-creation {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .character-card {
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .character-card:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .character-card.selected {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+
+        .character-emoji {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .learning-tip {
+            background: #fff3cd;
+            border: 2px dashed #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>💰 Ekonomiäventyret 💼</h1>
+            <p>Lär dig privatekonomi och arbetsmarknad genom att leva ett virtuellt liv!</p>
+        </div>
+
+        <div class="game-content">
+            <div id="statsBar" class="stats-bar hidden">
+                <div class="stat-item">
+                    <div class="stat-label">💵 Disponibel inkomst</div>
+                    <div id="incomeDisplay" class="stat-value money">0 kr</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">💳 Kvar efter utgifter</div>
+                    <div id="remainingDisplay" class="stat-value">0 kr</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">🏠 Boende</div>
+                    <div id="housingDisplay" class="stat-value">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">🚗 Transport</div>
+                    <div id="transportDisplay" class="stat-value">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">📅 Månad</div>
+                    <div id="monthDisplay" class="stat-value">1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">⭐ Poäng</div>
+                    <div id="scoreDisplay" class="stat-value">0</div>
+                </div>
+            </div>
+
+            <div id="progressContainer" class="hidden">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <p style="text-align: center; color: #666; margin-top: 10px;">Framsteg i spelet</p>
+            </div>
+
+            <div id="gameScene" class="scene">
+                <div id="sceneContent"></div>
+            </div>
+
+            <div id="badgesContainer" class="hidden" style="margin-top: 20px; text-align: center;">
+                <h3>🏆 Dina kunskapsmärken:</h3>
+                <div id="badgesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            player: {
+                name: "",
+                job: null,
+                housing: null,
+                transport: null,
+                hasCar: false,
+                insurance: [],
+                union: false,
+                aKassa: false,
+                savings: 0,
+                loans: [],
+                creditScore: true,
+                month: 1
+            },
+            economy: {
+                grossSalary: 0,
+                taxRate: 0.30,
+                netSalary: 0,
+                benefits: 0,
+                disposableIncome: 0,
+                expenses: {
+                    housing: 0,
+                    electricity: 400,
+                    phone: 300,
+                    internet: 350,
+                    insurance: 0,
+                    food: 2500,
+                    restaurant: 0,
+                    transport: 0,
+                    clothes: 800,
+                    furniture: 500,
+                    union: 0,
+                    aKassa: 0,
+                    loanPayments: 0,
+                    savings: 0,
+                    total: 0
+                }
+            },
+            score: 0,
+            badges: [],
+            currentScene: 'start'
+        };
+
+        // Alla scener i spelet
+        const scenes = {
+            start: {
+                title: "🎮 Välkommen till Ekonomiäventyret!",
+                text: `I detta spel kommer du att leva ett virtuellt liv som vuxen i Sverige 2027. Du ska:
+                
+                • Välja yrke och räkna ut din disponibla inkomst
+                • Välja boende (hyresrätt vs bostadsrätt)
+                • Planera din budget med alla utgifter
+                • Välja försäkringar och fackmedlemskap
+                • Hantera oväntade händelser
+                • Lära dig alla viktiga lagar och begrepp!
+                
+                Målet är att förbereda dig inför provet i Samhällskunskap 1a1!`,
+                choices: [
+                    { text: "Starta äventyret! 🚀", action: "loadScene('characterCreation')" }
+                ]
+            },
+
+            characterCreation: {
+                title: "👤 Välj ditt yrke",
+                text: "Välj den roll du vill spela. Detta påverkar din lön och vilka utmaningar du möter:",
+                render: function() {
+                    return `
+                        <div class="character-creation">
+                            <div class="character-card" onclick="selectJob('sjuksköterska', 32000)">
+                                <div class="character-emoji">👩‍⚕️</div>
+                                <h3>Sjuksköterska</h3>
+                                <p>Bruttolön: 32 000 kr/mån<br>Fack: Vårdförbundet<br>Jobbar i kommunen</p>
+                            </div>
+                            <div class="character-card" onclick="selectJob('ingenjör', 42000)">
+                                <div class="character-emoji">👨‍💻</div>
+                                <h3>Civilingenjör</h3>
+                                <p>Bruttolön: 42 000 kr/mån<br>Fack: Sveriges Ingenjörer<br>Privat sektor</p>
+                            </div>
+                            <div class="character-card" onclick="selectJob('lärare', 30000)">
+                                <div class="character-emoji">👩‍🏫</div>
+                                <h3>Lärare</h3>
+                                <p>Bruttolön: 30 000 kr/mån<br>Fack: Lärarförbundet<br>Mycket semester</p>
+                            </div>
+                            <div class="character-card" onclick="selectJob('handelsanställd', 25000)">
+                                <div class="character-emoji">🛒</div>
+                                <h3>Handelsanställd</h3>
+                                <p>Bruttolön: 25 000 kr/mån<br>Fack: Handels<br>Oregelbundna tider</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+
+            calculateIncome: {
+                title: "💰 Räkna ut din disponibla inkomst",
+                text: "Nu ska vi se hur mycket pengar du faktiskt har att röra dig med efter skatt.",
+                render: function() {
+                    const gross = gameState.economy.grossSalary;
+                    const tax = gross * gameState.economy.taxRate;
+                    const net = gross - tax;
+                    gameState.economy.netSalary = net;
+                    gameState.economy.disposableIncome = net;
+                    
+                    return `
+                        <div class="info-box">
+                            <h3>📊 Formel: Disponibel inkomst = Bruttolön – Skatt + Bidrag</h3>
+                            <table class="budget-table">
+                                <tr>
+                                    <td><strong>Bruttolön</strong> (lön före skatt)</td>
+                                    <td>${gross.toLocaleString()} kr</td>
+                                </tr>
+                                <tr>
+                                    <td>Skatt (30%)</td>
+                                    <td>- ${tax.toLocaleString()} kr</td>
+                                </tr>
+                                <tr style="background: #e3f2fd; font-weight: bold;">
+                                    <td>Nettolön (efter skatt)</td>
+                                    <td>${net.toLocaleString()} kr</td>
+                                </tr>
+                                <tr>
+                                    <td>Bidrag/Övrigt</td>
+                                    <td>+ 0 kr</td>
+                                </tr>
+                                <tr style="background: #e8f5e9; font-weight: bold; font-size: 1.2em;">
+                                    <td>🎯 DISponibel INKOMST</td>
+                                    <td>${net.toLocaleString()} kr</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="learning-tip">
+                            💡 <strong>Viktigt:</strong> Det är nettolönen (inte bruttolönen) som sätts in på ditt konto!
+                            Skatten dras automatiskt av arbetsgivaren.
+                        </div>
+                    `;
+                },
+                choices: [
+                    { text: "Fortsätt till boendeval 🏠", action: "loadScene('chooseHousing')" }
+                ]
+            },
+
+            chooseHousing: {
+                title: "🏠 Välj ditt boende",
+                text: "Boende är ofta den största utgiften. Här måste du välja mellan olika upplåtelseformer.",
+                render: function() {
+                    return `
+                        <div class="info-box">
+                            <h3>📚 Hyresrätt vs Bostadsrätt:</h3>
+                            <p><strong>Hyresrätt:</strong> Du hyr av en värd. Ingen kontantinsats. Lätt att flytta.</p>
+                            <p><strong>Bostadsrätt:</strong> Du äger en andel. Kräver 15% kontantinsats. Risk/vinst.</p>
+                        </div>
+                        <div class="choices">
+                            <button class="choice-btn" onclick="selectHousing('hyresrätt_storstad', 8000, 0)">
+                                🏢 Hyresrätt i storstad
+                                <br><small>8 000 kr/mån | Ingen insats | Nära till jobb</small>
+                            </button>
+                            <button class="choice-btn" onclick="selectHousing('hyresrätt_litenort', 5500, 0)">
+                                🏘️ Hyresrätt i förort
+                                <br><small>5 500 kr/mån | Ingen insats | Längre resväg</small>
+                            </button>
+                            <button class="choice-btn" onclick="selectHousing('bostadsrätt', 6000, 450000)">
+                                🏡 Bostadsrätt (kräver lån)
+                                <br><small>6 000 kr avgift + 8 000 kr lån = 14 000 kr/mån | 450 000 kr insats</small>
+                            </button>
+                        </div>
+                    `;
+                }
+            },
+
+            housingExplanation: {
+                title: "📋 Om ditt boendeval",
+                render: function() {
+                    const h = gameState.player.housing;
+                    let content = "";
+                    
+                    if (h.type === 'bostadsrätt') {
+                        content = `
+                            <div class="warning-box">
+                                <h3>⚠️ Bostadsrätt innebär risker:</h3>
+                                <ul>
+                                    <li>Du har tagit ett lån på 2 550 000 kr (85% av 3 000 000 kr)</li>
+                                    <li>Varje månad betalar du: 4 000 kr avgift + 8 500 kr ränta + 4 250 kr amortering</li>
+                                    <li><strong>Amortering</strong> = betala tillbaka lånet (minskar skulden)</li>
+                                    <li><strong>Ränta</strong> = priset för att låna (kostar dig 8 500 kr/mån)</li>
+                                    <li>Om räntan går upp till 6% kostar det plötsligt 12 750 kr/mån i ränta!</li>
+                                </ul>
+                            </div>
+                            <div class="info-box">
+                                <h3>🎯 Begrepp att komma ihåg:</h3>
+                                <p><strong>Pant:</strong> Bostaden är säkerhet för lånet. Om du inte betalar kan banken sälja den.</p>
+                                <p><strong>Kontantinsats:</strong> Minst 15% måste du betala själv enligt lag.</p>
+                            </div>
+                        `;
+                        gameState.economy.expenses.housing = 16750;
+                        gameState.player.loans.push({amount: 2550000, rate: 0.04});
+                    } else {
+                        content = `
+                            <div class="success-box">
+                                <h3>✅ Tryggt val med hyresrätt!</h3>
+                                <p>Du betalar ${h.cost} kr/månad och slipper oroa dig för:</p>
+                                <ul>
+                                    <li>Räntehöjningar</li>
+                                    <li>Fallande bostadspriser</li>
+                                    <li>Underhåll (det sköter hyresvärden)</li>
+                                </ul>
+                                <p>Du kan spara mellanskillnaden och bygga upp en buffert!</p>
+                            </div>
+                            <div class="learning-tip">
+                                💡 <strong>LAS (Lagen om Anställningsskydd):</strong> Skyddar även dig som hyresgäst 
+                                - du har besittningsskydd och kan bo kvar så länge du betalar hyran!
+                            </div>
+                        `;
+                        gameState.economy.expenses.housing = h.cost;
+                    }
+                    
+                    return content;
+                },
+                choices: [
+                    { text: "Välj transport 🚗", action: "loadScene('chooseTransport')" }
+                ]
+            },
+
+            chooseTransport: {
+                title: "🚗 Hur tar du dig till jobbet?",
+                text: "Transport är en stor utgiftspost. Tänk på både ekonomi och miljö!",
+                render: function() {
+                    return `
+                        <div class="choices">
+                            <button class="choice-btn" onclick="selectTransport('bil', 6000)">
+                                🚗 Bil
+                                <br><small>6 000 kr/mån (lån, bränsle, försäkring, skatt, service)</small>
+                            </button>
+                            <button class="choice-btn" onclick="selectTransport('kollektivt', 950)">
+                                🚌 Kollektivtrafik
+                                <br><small>950 kr/mån | Månadskort</small>
+                            </button>
+                            <button class="choice-btn" onclick="selectTransport('cykel', 200)">
+                                🚴 Cykel
+                                <br><small>200 kr/mån (amorterat) | Hälsosamt & billigt</small>
+                            </button>
+                        </div>
+                    `;
+                }
+            },
+
+            transportExplanation: {
+                title: "🚗 Bilens verkliga kostnad",
+                render: function() {
+                    if (gameState.player.transport === 'bil') {
+                        return `
+                            <div class="warning-box">
+                                <h3>⚠️ Bilen är dyr! Så här är kostnaden fördelad:</h3>
+                                <table class="budget-table">
+                                    <tr><td>Billån (amortering + ränta)</td><td>3 000 kr</td></tr>
+                                    <tr><td>Bränsle (1 500 km × 0,8 l/mil × 18 kr)</td><td>2 160 kr</td></tr>
+                                    <tr><td>Försäkring (halv/helförsäkring)</td><td>400 kr</td></tr>
+                                    <tr><td>Skatt (vägtrafikskatt)</td><td>300 kr</td></tr>
+                                    <tr><td>Service, däck, parkering</td><td>800 kr</td></tr>
+                                    <tr style="font-weight: bold; background: #ffebee;"><td>Totalt</td><td>6 660 kr</td></tr>
+                                </table>
+                                <p style="margin-top: 15px;"><strong>OBS!</strong> Trafikförsäkring är <strong>LAGKRAV</strong>! 
+                                Utan den får du inte köra bilen. Den ersätter skador du orsakar andra.</p>
+                            </div>
+                        `;
+                    } else {
+                        const saved = 6000 - gameState.economy.expenses.transport;
+                        return `
+                            <div class="success-box">
+                                <h3>✅ Smart val!</h3>
+                                <p>Du sparar ${saved} kr/månad jämfört med bil.</p>
+                                <p>Det blir ${(saved * 12).toLocaleString()} kr per år!</p>
+                                <p>Pengar du kan lägga på sparande eller annat.</p>
+                            </div>
+                        `;
+                    }
+                },
+                choices: [
+                    { text: "Planera matbudget 🍽️", action: "loadScene('foodChoice')" }
+                ]
+            },
+
+            foodChoice: {
+                title: "🍽️ Mat och luncher",
+                text: "Mat är en stor utgift. Här ska du välja hur du hanterar luncher på jobbet.",
+                render: function() {
+                    return `
+                        <div class="info-box">
+                            <h3>📊 Lunch ute vs Matlåda:</h3>
+                            <table class="budget-table">
+                                <tr>
+                                    <th>Alternativ</th>
+                                    <th>Pris/dag</th>
+                                    <th>Pris/månad (20 dagar)</th>
+                                </tr>
+                                <tr>
+                                    <td>Restauranglunch</td>
+                                    <td>120 kr</td>
+                                    <td>2 400 kr</td>
+                                </tr>
+                                <tr>
+                                    <td>Hemlagad matlåda</td>
+                                    <td>35 kr</td>
+                                    <td>700 kr</td>
+                                </tr>
+                                <tr style="background: #e8f5e9; font-weight: bold;">
+                                    <td colspan="2">Du sparar:</td>
+                                    <td>1 700 kr/månad!</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <p style="margin: 20px 0;">Välj din strategi:</p>
+                        <div class="choices">
+                            <button class="choice-btn" onclick="selectFood('restaurant', 2400)">
+                                🍔 Alltid ute (2 400 kr/mån)
+                            </button>
+                            <button class="choice-btn" onclick="selectFood('mix', 1300)">
+                                🍱 Blanda: 2 dagar ute, 3 dagar matlåda (1 300 kr/mån)
+                            </button>
+                            <button class="choice-btn" onclick="selectFood('lunchbox', 700)">
+                                🥗 Alltid matlåda (700 kr/mån)
+                            </button>
+                        </div>
+                    `;
+                }
+            },
+
+            insuranceQuiz: {
+                title: "🛡️ Vilka försäkringar behöver du?",
+                text: "Markera de försäkringar du tycker är viktiga att ha:",
+                render: function() {
+                    return `
+                        <div id="insuranceForm">
+                            <div class="quiz-option" onclick="toggleInsurance('hem', this)">
+                                <strong>🏠 Hemförsäkring</strong> (ca 250 kr/mån)<br>
+                                Skyddar dina saker vid stöld, brand, vattenskada. Innehåller reseskydd.
+                            </div>
+                            <div class="quiz-option" onclick="toggleInsurance('olycksfall', this)">
+                                <strong>🚑 Olycksfallsförsäkring</strong> (ca 150 kr/mån)<br>
+                                Ersättning vid personskada och bestående men.
+                            </div>
+                            <div class="quiz-option" onclick="toggleInsurance('inkomst', this)">
+                                <strong>💼 Inkomstförsäkring</strong> (ca 300 kr/mån)<br>
+                                Kompletterar a-kassan vid arbetslöshet (ger högre ersättning).
+                            </div>
+                            <div class="quiz-option" onclick="toggleInsurance('liv', this)">
+                                <strong>👤 Livförsäkring</strong> (ca 200 kr/mån)<br>
+                                Ersättning till efterlevande vid död.
+                            </div>
+                        </div>
+                        <button class="choice-btn" style="margin-top: 20px;" onclick="submitInsurance()">
+                            ✅ Bekräfta val
+                        </button>
+                    `;
+                }
+            },
+
+            insuranceResult: {
+                title: "🛡️ Dina försäkringsval",
+                render: function() {
+                    const selected = gameState.player.insurance;
+                    let html = "";
+                    let total = 0;
+                    
+                    if (selected.includes('hem')) {
+                        html += `<div class="success-box">✅ <strong>Hemförsäkring:</strong> Mycket bra! Detta är den viktigaste försäkringen. Skyddar alla dina ägodelar och ger reseskydd vid utlandsresor. (250 kr/mån)</div>`;
+                        total += 250;
+                    } else {
+                        html += `<div class="warning-box">⚠️ <strong>Du saknar hemförsäkring!</strong> Detta är riskabelt. Vid inbrott eller brand förlorar du allt. De flesta hyresvärdar kräver dessutom att du har hemförsäkring.</div>`;
+                    }
+                    
+                    if (selected.includes('olycksfall')) {
+                        html += `<div class="success-box">✅ <strong>Olycksfallsförsäkring:</strong> Bra val! Viktig om du råkar ut för olycka med bestående men. (150 kr/mån)</div>`;
+                        total += 150;
+                    }
+                    
+                    if (selected.includes('inkomst')) {
+                        html += `<div class="success-box">✅ <strong>Inkomstförsäkring:</strong> Smart! Kompletterar a-kassan så du får upp till 80% av lönen vid arbetslöshet istället för a-kassans tak på ca 20 800 kr. (300 kr/mån)</div>`;
+                        total += 300;
+                    }
+                    
+                    if (selected.includes('liv')) {
+                        html += `<div class="info-box">ℹ️ <strong>Livförsäkring:</strong> Mindre viktigt när du är ung och utan barn, men bra om du har familj som är beroende av din inkomst. (200 kr/mån)</div>`;
+                        total += 200;
+                    }
+                    
+                    gameState.economy.expenses.insurance = total;
+                    
+                    return html + `
+                        <div class="info-box" style="margin-top: 20px;">
+                            <h3>💰 Total kostnad: ${total} kr/månad</h3>
+                        </div>
+                    `;
+                },
+                choices: [
+                    { text: "Fortsätt till fack och a-kassa 📋", action: "loadScene('unionChoice')" }
+                ]
+            },
+
+            unionChoice: {
+                title: "📋 Fackförbund och A-kassa",
+                text: "Nu ska du bestämma om du vill organisera dig fackligt.",
+                render: function() {
+                    return `
+                        <div class="info-box">
+                            <h3>🤔 Vad är skillnaden?</h3>
+                            <p><strong>Fackförbund:</strong> Förhandlar löner, ger juridisk hjälp, driver arbetsmiljöfrågor. (ca 300 kr/mån)</p>
+                            <p><strong>A-kassa:</strong> Ersättning om du blir arbetslös. Kräver 12 månaders medlemskap för full ersättning. (ca 150 kr/mån)</p>
+                        </div>
+                        <div class="choices">
+                            <button class="choice-btn" onclick="selectUnion(true, true)">
+                                ✅ Både fack och a-kassa (450 kr/mån)
+                                <br><small>Maximalt skydd på arbetsmarknaden</small>
+                            </button>
+                            <button class="choice-btn" onclick="selectUnion(false, true)">
+                                🔶 Endast a-kassa (150 kr/mån)
+                                <br><small>Grundskydd vid arbetslöshet</small>
+                            </button>
+                            <button class="choice-btn" onclick="selectUnion(false, false)">
+                                ❌ Inget av delarna (0 kr)
+                                <br><small>Billigt nu, men stora risker!</small>
+                            </button>
+                        </div>
+                    `;
+                }
+            },
+
+            unionExplanation: {
+                title: "📚 Dina skyddsnät på arbetsmarknaden",
+                render: function() {
+                    const hasUnion = gameState.player.union;
+                    const hasAKassa = gameState.player.aKassa;
+                    
+                    let html = "";
+                    
+                    if (hasUnion && hasAKassa) {
+                        html += `<div class="success-box">✅ <strong>Maximalt skydd!</strong> Du är väl förberedd.</div>`;
+                        addBadge('🛡️ Skyddad');
+                    } else if (hasAKassa) {
+                        html += `<div class="warning-box">⚠️ Du har skydd vid arbetslöshet, men saknar fackets stöd vid lönesamtal och konflikter.</div>`;
+                    } else {
+                        html += `<div class="warning-box">⚠️ <strong>Riskabelt!</strong> Om du blir arbetslös får du endast grundbeloppet (ca 11 000 kr/mån) eller ingenting!</div>`;
+                    }
+                    
+                    return html + `
+                        <div class="info-box">
+                            <h3>🛡️ Om du blir SJUK:</h3>
+                            <ul>
+                                <li><strong>Dag 1-14:</strong> Sjuklön från arbetsgivare (80% av lön)</li>
+                                <li><strong>Efter dag 14:</strong> Sjukpenning från Försäkringskassan (80% upp till tak)</li>
+                            </ul>
+                            
+                            <h3>🛡️ Om du blir ARBETSLÖS:</h3>
+                            <ul>
+                                ${hasAKassa ? 
+                                    `<li>Med a-kassa: 80% av inkomst upp till 26 000 kr (max ca 20 800 kr/mån) i 300 dagar</li>` :
+                                    `<li>Utan a-kassa: Endast grundbelopp ca 11 000 kr/mån (om du uppfyller villkoren), annars ingenting</li>`
+                                }
+                            </ul>
+                            
+                            <h3>📋 Fackets fördelar:</h3>
+                            <ul>
+                                <li>Förhandlar <strong>kollektivavtal</strong> (löner, semester, övertid)</li>
+                                <li>Hjälper vid <strong>lönesamtal</strong></li>
+                                <li><strong>Juridisk rådgivning</strong> vid uppsägning eller konflikter</li>
+                                <li>Stöttar vid <strong>arbetsmiljöproblem</strong></li>
+                            </ul>
+                        </div>
+                        <div class="learning-tip">
+                            💡 <strong>LAS (Lagen om Anställningsskydd):</strong> "Sist in - först ut" gäller vid uppsägningar pga arbetsbrist. 
+                            <strong>Diskrimineringslagen:</strong> Förbjuder uppsägning pga ålder, kön, etnicitet, etc.
+                        </div>
+                    `;
+                },
+                choices: [
+                    { text: "Se din kompletta budget 📊", action: "loadScene('completeBudget')" }
+                ]
+            },
+
+            completeBudget: {
+                title: "📊 Din kompletta hushållsbudget",
+                render: function() {
+                    const e = gameState.economy.expenses;
+                    const totalExp = e.housing + e.electricity + e.phone + e.internet + e.insurance + 
+                                   e.food + e.restaurant + e.transport + e.clothes + e.furniture + 
+                                   e.union + e.aKassa;
+                    const remaining = gameState.economy.disposableIncome - totalExp;
+                    
+                    return `
+                        <div class="info-box">
+                            <h3>💰 Inkomster:</h3>
+                            <table class="budget-table">
+                                <tr><td>Nettolön</td><td>${gameState.economy.netSalary.toLocaleString()} kr</td></tr>
+                                <tr style="font-weight: bold; background: #e8f5e9;"><td>Disponibel inkomst</td><td>${gameState.economy.disposableIncome.toLocaleString()} kr</td></tr>
+                            </table>
+                        </div>
+                        
+                        <div class="info-box">
+                            <h3>💸 Utgifter:</h3>
+                            <table class="budget-table">
+                                <tr><td>Boende</td><td>${e.housing.toLocaleString()} kr</td></tr>
+                                <tr><td>El</td><td>${e.electricity} kr</td></tr>
+                                <tr><td>Telefoni</td><td>${e.phone} kr</td></tr>
+                                <tr><td>Internet</td><td>${e.internet} kr</td></tr>
+                                <tr><td>Försäkringar</td><td>${e.insurance} kr</td></tr>
+                                <tr><td>Mat (hemma)</td><td>${e.food} kr</td></tr>
+                                <tr><td>Restaurang</td><td>${e.restaurant} kr</td></tr>
+                                <tr><td>Transport</td><td>${e.transport.toLocaleString()} kr</td></tr>
+                                <tr><td>Kläder</td><td>${e.clothes} kr</td></tr>
+                                <tr><td>Möbler/inredning</td><td>${e.furniture} kr</td></tr>
+                                <tr><td>Fack & A-kassa</td><td>${(e.union + e.aKassa)} kr</td></tr>
+                                <tr style="font-weight: bold; background: #ffebee;"><td>TOTALT</td><td>${totalExp.toLocaleString()} kr</td></tr>
+                            </table>
+                        </div>
+                        
+                        <div class="${remaining >= 0 ? 'success-box' : 'warning-box'}">
+                            <h3>${remaining >= 0 ? '✅' : '⚠️'} Kvar till sparande/övrigt: ${remaining.toLocaleString()} kr</h3>
+                        </div>
+                    `;
+                },
+                choices: [
+                    { text: "Börja spara! 🐷", action: "loadScene('savingsScene')" }
+                ]
+            },
+
+            savingsScene: {
+                title: "🐷 Sparande",
+                text: "Sparande är avgörande för din ekonomiska trygghet.",
+                render: function() {
+                    const remaining = gameState.economy.disposableIncome - 
+                        (gameState.economy.expenses.housing + gameState.economy.expenses.electricity + 
+                         gameState.economy.expenses.phone + gameState.economy.expenses.internet + 
+                         gameState.economy.expenses.insurance + gameState.economy.expenses.food + 
+                         gameState.economy.expenses.restaurant + gameState.economy.expenses.transport + 
+                         gameState.economy.expenses.clothes + gameState.economy.expenses.furniture + 
+                         gameState.economy.expenses.union + gameState.economy.expenses.aKassa);
+                    
+                    return `
+                        <div class="info-box">
+                            <h3>📚 Två typer av sparande:</h3>
+                            <p><strong>1. Buffertsparande (kortsiktigt):</strong></p>
+                            <ul>
+                                <li>Mål: 3-6 månadslöner</li>
+                                <li>För oförutsedda utgifter (kylskåp går sönder, bilkrångel)</li>
+                                <li>Lättillgängligt (sparkonto)</li>
+                            </ul>
+                            <p><strong>2. Långsiktigt sparande:</strong></p>
+                            <ul>
+                                <li>Pension, bostadsköp, större mål</li>
+                                <li>ISK (Investeringssparkonto) - skatteeffektivt</li>
+                                <li>Fonder eller aktier</li>
+                            </ul>
+                        </div>
+                        <p>Du har ${remaining.toLocaleString()} kr kvar. Hur mycket sparar du?</p>
+                        <div class="choices">
+                            <button class="choice-btn" onclick="setSavings(${Math.floor(remaining * 0.3)})">
+                                💫 Liten buffert (${Math.floor(remaining * 0.3)} kr)
+                            </button>
+                            <button class="choice-btn" onclick="setSavings(${Math.floor(remaining * 0.5)})">
+                                💰 Balanserat (${Math.floor(remaining * 0.5)} kr)
+                            </button>
+                            <button class="choice-btn" onclick="setSavings(${Math.floor(remaining * 0.8)})">
+                                🐷 Stort sparande (${Math.floor(remaining * 0.8)} kr)
+                            </button>
+                        </div>
+                    `;
+                }
+            },
+
+            startEvents: {
+                title: "🎲 Livet börjar!",
+                text: "Nu börjar spelet på riktigt. Du kommer att möta olika händelser som testar dina kunskaper om ekonomi och arbetsrätt. Svara rätt för att tjäna poäng!",
+                choices: [
+                    { text: "Starta Månad 1 📅", action: "generateEvent()" }
+                ]
+            }
+        };
+
+        // Event/Scenario data
+        const events = [
+            {
+                id: 'sick_day',
+                title: '🤒 Du har blivit sjuk!',
+                text: 'Du vaknar med 38 graders feber och ont i halsen. Du måste stanna hemma från jobbet.',
+                question: 'Vad händer med din ekonomi?',
+                options: [
+                    { text: 'Jag får ingen lön alls', correct: false, feedback: 'Fel! Du har rätt till sjuklön.' },
+                    { text: 'Jag får 80% av lönen från arbetsgivaren (dag 1-14)', correct: true, feedback: 'Rätt! Sjuklön är 80% enligt lag.' },
+                    { text: 'Jag måste ta av mitt sparande', correct: false, feedback: 'Fel! Sjuklön skyddar dig.' }
+                ],
+                knowledge: 'Sjuklön: 80% från arbetsgivaren dag 1-14. Sedan sjukpenning från Försäkringskassan.'
+            },
+            {
+                id: 'las_question',
+                title: '💼 Arbetsbrist på jobbet',
+                text: 'Företaget har för lite att göra och måste säga upp personal.',
+                question: 'Vem ska sägas upp enligt LAS?',
+                options: [
+                    { text: 'Den som presterar sämst', correct: false, feedback: 'Fel! LAS säger "sist in - först ut".' },
+                    { text: 'Den som varit anställd kortast tid', correct: true, feedback: 'Rätt! Turordningsreglerna gäller.' },
+                    { text: 'Den som är yngst', correct: false, feedback: 'Fel! Detta vore åldersdiskriminering!' }
+                ],
+                knowledge: 'LAS: Lagen om Anställningsskydd. "Sist in - först ut" vid arbetsbrist.'
+            },
+            {
+                id: 'consumer_right',
+                title: '🛒 Trasiga skor',
+                text: 'Du köpte skor för 2 veckor sedan. Sulan har lossnat. Butiken vägrar byta.',
+                question: 'Vad gäller enligt Konsumentköplagen?',
+                options: [
+                    { text: 'Butiken har rätt - jag har använt skorna', correct: false, feedback: 'Fel! Du har 3 års reklamationsrätt.' },
+                    { text: 'Jag har rätt att reklamera inom 3 år vid fabriktionsfel', correct: true, feedback: 'Rätt! 3 års reklamationsrätt gäller.' },
+                    { text: 'Jag kan bara få reparation', correct: false, feedback: 'Fel! Du kan kräva omleverans eller häva köpet.' }
+                ],
+                knowledge: 'Konsumentköplagen: 3 års reklamationsrätt för fel som fanns vid köpet.'
+            },
+            {
+                id: 'distance_buying',
+                title: '📦 Ångrat köp online',
+                text: 'Du beställde en jacka online. Efter 8 dagar ångrar du dig.',
+                question: 'Vad gäller enligt Distansavtalslagen?',
+                options: [
+                    { text: 'Jag kan inte returnera - det har gått för lång tid', correct: false, feedback: 'Fel! Du har 14 dagar.' },
+                    { text: 'Jag har 14 dagars ångerrätt från mottagandet', correct: true, feedback: 'Rätt! 14 dagars ångerrätt gäller.' },
+                    { text: 'Det beror på om jackan var på rea', correct: false, feedback: 'Fel! Ångerrätt gäller alltid vid distansköp.' }
+                ],
+                knowledge: 'Distansavtalslagen: 14 dagars ångerrätt vid köp på distans.'
+            },
+            {
+                id: 'black_work',
+                title: '⚠️ Erbjudande om svartjobb',
+                text: 'Din chef erbjuder dig att jobba kvällar "svart" (utan skatt) för högre lön.',
+                question: 'Vad innebär detta?',
+                options: [
+                    { text: 'Mer pengar i handen direkt', correct: false, feedback: 'Kortsiktigt ja, men...' },
+                    { text: 'Ingen sjukpenning, ingen a-kassa, ingen pension', correct: true, feedback: 'Rätt! Svartjobb = inget skyddsnät!' },
+                    { text: 'Det är olagligt bara för chefen', correct: false, feedback: 'Fel! Båda begår brott.' }
+                ],
+                knowledge: 'Svart arbete: Ingen skatt/sociala avgifter = ingen sjukförsäkring, a-kassa eller pension.'
+            },
+            {
+                id: 'payment_remark',
+                title: '📄 Missad räkning',
+                text: 'Du glömde betala elräkningen. Nu har du fått inkassokrav.',
+                question: 'Vad händer om du inte betalar?',
+                options: [
+                    { text: 'Ingenting händer', correct: false, feedback: 'Fel! Konsekvenserna är allvarliga.' },
+                    { text: 'Betalningsanmärkning i 3 år', correct: true, feedback: 'Rätt! Anmärkningen kvarstår i 3 år.' },
+                    { text: 'Jag får bara betala en avgift', correct: false, feedback: 'Fel! Mycket värre konsekvenser.' }
+                ],
+                knowledge: 'Betalningsanmärkning: Kvarstår 3 år. Gör det svårt att få lån, hyra bostad, etc.'
+            },
+            {
+                id: 'interest_rate',
+                title: '📈 Räntan höjs!',
+                text: 'Riksbanken har höjt räntan. Du har bostadsrätt med rörlig ränta.',
+                question: 'Vad händer?',
+                options: [
+                    { text: 'Ingen påverkan', correct: false, feedback: 'Fel! Rörlig ränta påverkas.' },
+                    { text: 'Månadskostnaden ökar', correct: true, feedback: 'Rätt! Rörlig ränta följer marknaden.' },
+                    { text: 'Jag får mer pengar över', correct: false, feedback: 'Fel! Högre ränta = högre kostnad.' }
+                ],
+                knowledge: 'Rörlig ränta: Följer marknadsräntan. Påverkar månadskostnaden för bolån.'
+            },
+            {
+                id: 'loan_requirements',
+                title: '🏦 Lån till renovering',
+                text: 'Du vill låna 100 000 kr för att renovera köket.',
+                question: 'Vad krävs för att få lån?',
+                options: [
+                    { text: 'Bara att jag är myndig', correct: false, feedback: 'Det krävs mer än så.' },
+                    { text: 'Fast inkomst, inga betalningsanmärkningar, återbetalningsförmåga', correct: true, feedback: 'Rätt! Banken gör kreditprövning.' },
+                    { text: 'Att jag har föräldrar som går i borgen', correct: false, feedback: 'Kan hjälpa, men inte nödvändigt.' }
+                ],
+                knowledge: 'Lån kräver: Fast inkomst, inga betalningsanmärkningar, säkerhet/återbetalningsförmåga.'
+            }
+        ];
+
+        // Functions
+        function loadScene(sceneName) {
+            gameState.currentScene = sceneName;
+            const scene = scenes[sceneName];
+            const contentDiv = document.getElementById('sceneContent');
+            
+            let html = `<div class="scene-title">${scene.title}</div>`;
+            if (scene.text) html += `<div class="scene-text">${scene.text}</div>`;
+            if (scene.render) html += scene.render();
+            if (scene.choices) {
+                html += '<div class="choices">';
+                scene.choices.forEach(choice => {
+                    html += `<button class="choice-btn" onclick="${choice.action}">${choice.text}</button>`;
+                });
+                html += '</div>';
+            }
+            
+            contentDiv.innerHTML = html;
+            contentDiv.classList.remove('fade-in');
+            void contentDiv.offsetWidth;
+            contentDiv.classList.add('fade-in');
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            if (gameState.economy.disposableIncome > 0) {
+                document.getElementById('statsBar').classList.remove('hidden');
+                document.getElementById('progressContainer').classList.remove('hidden');
+                document.getElementById('badgesContainer').classList.remove('hidden');
+                
+                document.getElementById('incomeDisplay').textContent = gameState.economy.disposableIncome.toLocaleString() + ' kr';
+                
+                const e = gameState.economy.expenses;
+                const total = e.housing + e.electricity + e.phone + e.internet + e.insurance + 
+                             e.food + e.restaurant + e.transport + e.clothes + e.furniture + e.union + e.aKassa;
+                const remaining = gameState.economy.disposableIncome - total;
+                
+                const remDisplay = document.getElementById('remainingDisplay');
+                remDisplay.textContent = remaining.toLocaleString() + ' kr';
+                remDisplay.className = 'stat-value ' + (remaining >= 0 ? 'money' : 'warning');
+                
+                document.getElementById('housingDisplay').textContent = gameState.player.housing ? 
+                    (gameState.player.housing.type.includes('hyresrätt') ? 'Hyresrätt' : 'Bostadsrätt') : '-';
+                document.getElementById('transportDisplay').textContent = gameState.player.transport || '-';
+                document.getElementById('monthDisplay').textContent = gameState.player.month;
+                document.getElementById('scoreDisplay').textContent = gameState.score;
+                
+                const progress = Math.min(100, (gameState.score / 500) * 100);
+                document.getElementById('progressFill').style.width = progress + '%';
+            }
+        }
+
+        function selectJob(job, salary) {
+            gameState.player.job = job;
+            gameState.economy.grossSalary = salary;
+            loadScene('calculateIncome');
+        }
+
+        function selectHousing(type, cost, deposit) {
+            gameState.player.housing = { type, cost, deposit };
+            loadScene('housingExplanation');
+        }
+
+        function selectTransport(type, cost) {
+            gameState.player.transport = type;
+            gameState.economy.expenses.transport = cost;
+            gameState.player.hasCar = (type === 'bil');
+            loadScene('transportExplanation');
+        }
+
+        function selectFood(type, cost) {
+            gameState.economy.expenses.restaurant = cost;
+            loadScene('insuranceQuiz');
+        }
+
+        function toggleInsurance(type, element) {
+            element.classList.toggle('selected');
+            const idx = gameState.player.insurance.indexOf(type);
+            if (idx > -1) gameState.player.insurance.splice(idx, 1);
+            else gameState.player.insurance.push(type);
+        }
+
+        function submitInsurance() {
+            if (gameState.player.insurance.length === 0) {
+                alert('Välj minst en försäkring!');
+                return;
+            }
+            loadScene('insuranceResult');
+        }
+
+        function selectUnion(union, aKassa) {
+            gameState.player.union = union;
+            gameState.player.aKassa = aKassa;
+            gameState.economy.expenses.union = union ? 300 : 0;
+            gameState.economy.expenses.aKassa = aKassa ? 150 : 0;
+            loadScene('unionExplanation');
+        }
+
+        function setSavings(amount) {
+            gameState.economy.expenses.savings = amount;
+            addScore(100);
+            addBadge('💰 Sparare');
+            loadScene('startEvents');
+        }
+
+        function addScore(points) {
+            gameState.score += points;
+            updateStats();
+        }
+
+        function addBadge(badge) {
+            if (!gameState.badges.includes(badge)) {
+                gameState.badges.push(badge);
+                document.getElementById('badgesList').innerHTML = 
+                    gameState.badges.map(b => `<span class="badge">${b}</span>`).join('');
+            }
+        }
+
+        let currentEvent = null;
+
+        function generateEvent() {
+            const available = events.filter(e => !e.used);
+            if (available.length === 0) {
+                endGame();
+                return;
+            }
+            
+            currentEvent = available[Math.floor(Math.random() * available.length)];
+            currentEvent.used = true;
+            
+            const contentDiv = document.getElementById('sceneContent');
+            contentDiv.innerHTML = `
+                <div class="scene-title">${currentEvent.title}</div>
+                <div class="scene-text">${currentEvent.text}</div>
+                <div class="info-box">
+                    <h3>❓ ${currentEvent.question}</h3>
+                </div>
+                <div id="eventOptions">
+                    ${currentEvent.options.map((opt, idx) => `
+                        <div class="quiz-option" onclick="handleEventChoice(${idx})">
+                            ${opt.text}
+                        </div>
+                    `).join('')}
+                </div>
+                <div id="eventFeedback" style="margin-top: 20px;"></div>
+            `;
+            
+            gameState.player.month++;
+            updateStats();
+        }
+
+        function handleEventChoice(choiceIdx) {
+            const opt = currentEvent.options[choiceIdx];
+            const feedbackDiv = document.getElementById('eventFeedback');
+            const options = document.querySelectorAll('#eventOptions .quiz-option');
+            
+            options.forEach((el, idx) => {
+                el.style.pointerEvents = 'none';
+                if (idx === choiceIdx) el.classList.add(opt.correct ? 'correct' : 'wrong');
+                if (currentEvent.options[idx].correct) el.classList.add('correct');
+            });
+            
+            if (opt.correct) {
+                addScore(50);
+                addBadge('🎯 Kunskap');
+            }
+            
+            feedbackDiv.innerHTML = `
+                <div class="${opt.correct ? 'success-box' : 'warning-box'}">
+                    ${opt.correct ? '✅' : '❌'} ${opt.feedback}
+                    <div style="margin-top: 10px; font-weight: bold;">
+                        📚 ${currentEvent.knowledge}
+                    </div>
+                </div>
+                <button class="choice-btn" onclick="generateEvent()" style="margin-top: 20px;">
+                    Nästa händelse 📅
+                </button>
+            `;
+        }
+
+        function endGame() {
+            const contentDiv = document.getElementById('sceneContent');
+            contentDiv.innerHTML = `
+                <div class="scene-title">🎉 Grattis! Du har klarat spelet!</div>
+                <div class="success-box">
+                    <h3>📊 Ditt slutresultat:</h3>
+                    <p style="font-size: 1.2em;">Poäng: <strong>${gameState.score}</strong></p>
+                    <p>Månader spelade: ${gameState.player.month}</p>
+                    <p>Antal märken: ${gameState.badges.length}</p>
+                </div>
+                <div class="info-box">
+                    <h3>📚 Begrepp du har lärt dig:</h3>
+                    <ul style="margin-left: 20px; line-height: 2;">
+                        <li><strong>Disponibel inkomst</strong> = Bruttolön – Skatt + Bidrag</li>
+                        <li><strong>Hyresrätt vs Bostadsrätt</strong> - olika upplåtelseformer</li>
+                        <li><strong>Amortering</strong> - betala tillbaka lån</li>
+                        <li><strong>Ränta</strong> - priset för att låna</li>
+                        <li><strong>Pant</strong> - säkerhet för lån</li>
+                        <li><strong>Betalningsanmärkning</strong> - 3 år, stora konsekvenser</li>
+                        <li><strong>LAS</strong> - Lagen om Anställningsskydd (sist in-först ut)</li>
+                        <li><strong>Diskrimineringslagen</strong> - skydd mot åldersdiskriminering</li>
+                        <li><strong>Fackförbund</strong> - förhandlar kollektivavtal</li>
+                        <li><strong>A-kassa</strong> - ersättning vid arbetslöshet</li>
+                        <li><strong>Sjuklön</strong> - 80% från arbetsgivaren</li>
+                        <li><strong>Konsumentköplagen</strong> - 3 års reklamationsrätt</li>
+                        <li><strong>Distansavtalslagen</strong> - 14 dagars ångerrätt</li>
+                    </ul>
+                </div>
+                <button class="choice-btn" onclick="location.reload()" style="margin-top: 20px;">
+                    Spela igen 🔄
+                </button>
+            `;
+        }
+
+        // Initialize
+        window.onload = function() {
+            loadScene('start');
+        };
+    </script>
+</body>
+</html>'''
